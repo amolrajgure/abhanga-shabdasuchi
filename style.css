@@ -1,0 +1,287 @@
+:root{
+  --bg:#faf6ee; --panel:#fffdf8; --ink:#2b2219; --muted:#7b6d5c; --line:#e7dccb;
+  --accent:#b4531f; --accent-soft:#f6e3d3; --hl:#ffe08a; --sel:#f3e6d4;
+  --verse:#f4b183; --oval:#c9a227; --page:#fff; --pageink:#000; --fold:rgba(60,50,40,.16);
+  --font:"Noto Serif Devanagari","Nirmala UI","Mangal","Kokila",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){ --bg:#17140f; --panel:#201c16; --ink:#efe6d8; --muted:#a89a86; --line:#3a3228;
+    --accent:#f0915a; --accent-soft:#3b2a1d; --hl:#6b5413; --sel:#2e271e;
+    --page:#201c16; --pageink:#efe6d8; --fold:rgba(0,0,0,.5); }
+}
+:root[data-theme=dark]{ --bg:#17140f; --panel:#201c16; --ink:#efe6d8; --muted:#a89a86; --line:#3a3228;
+    --accent:#f0915a; --accent-soft:#3b2a1d; --hl:#6b5413; --sel:#2e271e;
+    --page:#201c16; --pageink:#efe6d8; --fold:rgba(0,0,0,.5); }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;
+  display:flex;flex-direction:column}
+a{color:var(--accent)}
+.muted{color:var(--muted);font-size:.85em;margin:0}
+button,select,input{font:inherit;color:inherit}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:8px;padding:.3em .8em;cursor:pointer}
+.ghost:hover{background:var(--accent-soft);border-color:var(--accent)}
+/* dropdowns: same look as .ghost buttons, with a themed arrow and option list */
+select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:8px;
+  padding:.3em 2em .3em .8em;cursor:pointer;background-color:var(--panel);
+  background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(-45deg,transparent 50%,var(--accent) 50%);
+  background-size:5px 5px;background-position:right 15px center,right 10px center;background-repeat:no-repeat}
+select:hover{background-color:var(--accent-soft);border-color:var(--accent)}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select option{background-color:var(--panel);color:var(--ink)}
+
+.top{padding:12px 16px 6px;border-bottom:1px solid var(--line);background:var(--panel);
+  display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:center}
+.brand h1{margin:0;font-size:1.35em;color:var(--accent)}
+.brand h1 span{color:var(--ink);font-weight:400}
+.searchbox{display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.tsform{flex:1;max-width:520px;min-width:190px;display:flex;gap:6px;align-items:center;margin:0}
+#ts,#q{flex:1;min-width:0;padding:.45em .8em;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#ts:focus,#q:focus{outline:2px solid var(--accent);border-color:transparent}
+/* word filter, above the शब्दसूची */
+.wsearch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.wsearch #q{flex:1 1 100%;padding:.35em .7em}
+.pmore{display:block;margin:4px auto 12px}
+.pmore[hidden]{display:none}
+.toggle{font-size:.85em;color:var(--muted);display:flex;gap:4px;align-items:center;white-space:nowrap}
+.alpha{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px}
+.alpha button{border:none;background:none;padding:2px 7px;border-radius:6px;cursor:pointer;font-size:.95em}
+.alpha button:hover,.alpha button.on{background:var(--accent-soft);color:var(--accent)}
+
+.layout{flex:1;display:grid;grid-template-columns:minmax(240px,320px) 1fr;min-height:0}
+.words{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.listhead{padding:6px 14px;font-size:.8em;color:var(--muted);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand .muted{flex-basis:100%;margin-left:46px}
+.sidebtn{font-size:1.1em;padding:.15em .6em;line-height:1.4}
+.sidebtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.layout.side-hidden{grid-template-columns:1fr}
+.layout.side-hidden .words{display:none}
+.vlist{flex:1;overflow-y:auto;position:relative;outline:none}
+.wrow{position:absolute;left:0;right:0;height:38px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 14px;cursor:pointer;border-bottom:1px solid transparent}
+.wrow:hover{background:var(--sel)}
+.wrow.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wrow .c{font-size:.75em;color:var(--muted);font-variant-numeric:tabular-nums;
+  background:var(--bg);border-radius:10px;padding:0 8px}
+
+.reader{overflow-y:auto;padding:28px clamp(16px,5vw,64px)}
+.empty{text-align:center;margin-top:12vh;color:var(--muted)}
+.empty .big{font-size:2.4em;color:var(--accent);margin:0 0 .4em}
+.ovi{max-width:760px;margin:0 auto}
+.ref{color:var(--accent);font-size:.95em;letter-spacing:.02em}
+blockquote{margin:14px 0 20px;padding:18px 22px;background:var(--panel);border-left:4px solid var(--accent);
+  border-radius:0 12px 12px 0;font-size:calc(1.45em * var(--rs,1));line-height:1.9}
+blockquote .line{display:block}
+blockquote .pada{white-space:nowrap}
+blockquote .pada + .pada{margin-left:.6em}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.ovi h3{font-size:.9em;color:var(--muted);font-weight:400;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.15em .75em;cursor:pointer}
+.chips button:hover{border-color:var(--accent);color:var(--accent)}
+.chips button[disabled]{opacity:.45;cursor:default}
+
+.tika{max-width:760px;margin:28px auto 0;border-top:1px solid var(--line);padding-top:16px}
+.tika h3{margin:0 0 8px;font-size:1em;color:var(--accent)}
+.tika h3 .muted{font-weight:400}
+.arth p{margin:0;font-size:1.12em;line-height:1.85}
+.arth p.muted{font-size:1em}
+.tikabox{margin-top:18px;padding:14px 16px;background:var(--accent-soft);border-radius:12px}
+.tikabox p{margin:0;line-height:1.8}
+.shloka{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.shloka summary{cursor:pointer;color:var(--accent)}
+.shloka p{margin:10px 0 0;line-height:1.8}
+.srcline{margin-top:18px;font-size:.85em}
+.linkbtn{background:none;border:none;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;font-size:1em}
+.tikahead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tikanav{display:flex;gap:6px;align-items:center}
+.tikanav a{text-decoration:none;font-size:.9em}
+.pagedlg{width:min(900px,96vw);max-height:94vh}
+.tikabody{background:#fff;overflow:auto}
+.tikabody img{display:block;width:100%;height:auto}
+.tikabody.zoom img{width:180%}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]) .tikabody img{filter:invert(.88) hue-rotate(180deg)} }
+:root[data-theme=dark] .tikabody img{filter:invert(.88) hue-rotate(180deg)}
+@media (min-width:1100px){
+  .reader.has-tika{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+  .reader.has-tika .ovi{margin:0;max-width:none}
+  .reader.has-tika .tika{margin:0;border-top:none;border-left:1px solid var(--line);padding:0 0 0 28px;max-width:none}
+}
+
+dialog{border:none;border-radius:14px;padding:0;width:min(760px,94vw);max-height:84vh;
+  background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);display:none}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(30,20,10,.45)}
+.pophead{display:flex;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.pophead>div{flex:1}
+.pophead h2{margin:0;color:var(--accent)}
+.plist{list-style:none;margin:0;padding:6px;overflow-y:auto}
+.plist li{padding:10px 12px;border-radius:10px;cursor:pointer;display:grid;grid-template-columns:88px 1fr;gap:10px;line-height:1.6}
+.plist li:hover,.plist li:focus{background:var(--sel);outline:none}
+.plist .r{color:var(--accent);font-size:.85em;font-variant-numeric:tabular-nums;padding-top:2px}
+
+@media (max-width:720px){
+  .layout.side-hidden{grid-template-columns:1fr;grid-template-rows:1fr}
+  body{font-size:16px}
+  .top{grid-template-columns:1fr}
+  .searchbox{justify-content:stretch}
+  .tsform{max-width:none}
+  .alpha{flex-wrap:nowrap;overflow-x:auto}
+  .layout{grid-template-columns:1fr;grid-template-rows:42vh 1fr}
+  .words{border-right:none;border-bottom:1px solid var(--line)}
+  .reader{padding:18px 16px}
+  blockquote{font-size:1.2em;padding:14px 16px}
+  .plist li{grid-template-columns:1fr;gap:2px}
+}
+.anote{margin-top:10px !important;font-size:.85em;font-style:italic}
+
+/* ================= views ================= */
+.views{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.views button{border:none;background:none;border-radius:7px;padding:.2em .8em;cursor:pointer;white-space:nowrap}
+.views button:hover{color:var(--accent)}
+.views button.on{background:var(--accent);color:#fff}
+.views .ti{margin-right:4px}
+body:not([data-view=words]) .alpha{display:none}
+body[data-view=words] #adhList, body[data-view=words] #adhPane, body[data-view=words] #book{display:none}
+body[data-view=adhyay] .words, body[data-view=adhyay] #book{display:none}
+body[data-view=book] .words, body[data-view=book] #adhPane, body[data-view=book] #reader{display:none}
+body:not([data-view=words]) #inAdh{display:none}
+body[data-view=book] #inBook{display:none}
+.layout.side-hidden .adhlist{display:none}
+body[data-view=adhyay] .layout{grid-template-columns:minmax(200px,250px) minmax(0,1fr) minmax(0,1fr)}
+body[data-view=adhyay] .layout.side-hidden{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body[data-view=book] .layout{grid-template-columns:minmax(200px,260px) 1fr}
+body[data-view=book] .layout.side-hidden{grid-template-columns:1fr}
+body[data-view=adhyay] .reader.has-tika{display:block}
+body[data-view=adhyay] .reader .ovi, body[data-view=adhyay] .reader .tika{max-width:none}
+body[data-view=adhyay] #empty{display:none}
+
+/* settings popover */
+.setwrap{position:relative}
+.setpop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:8px 12px;min-width:250px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;font-size:.9em}
+.setrow + .setrow{border-top:1px solid var(--line)}
+.setpop select{border-radius:6px;padding-top:2px;padding-bottom:2px}
+
+/* adhyay list (contents) */
+.adhlist{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+.adhitems{overflow-y:auto;flex:1;padding:4px 0}
+.adhitems button{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;
+  border:none;background:none;padding:7px 12px;cursor:pointer;line-height:1.35}
+.adhitems button:hover{background:var(--sel)}
+.adhitems button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.adhitems .an{color:var(--accent);font-variant-numeric:tabular-nums}
+.adhitems .c{font-size:.75em;color:var(--muted);background:var(--bg);border-radius:10px;padding:0 7px}
+.resume{margin:8px 10px 4px;padding:.45em .8em;border:1px solid var(--accent);border-radius:9px;background:var(--accent-soft);
+  color:var(--accent);cursor:pointer;text-align:left}
+
+/* adhyay pane (middle) */
+.adhpane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.adhhead{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.adhtitle strong{color:var(--accent)}
+.adhtools{display:flex;gap:6px;align-items:center}
+.adhtools input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:.3em .6em;min-width:0}
+#adhQ{flex:1}
+#adhNo{width:6.5em}
+.adhovis{overflow-y:auto;flex:1;outline:none;position:relative}
+.asep{margin:10px 14px 2px;text-align:center;font-size:.78em;color:var(--muted);display:flex;align-items:center;gap:10px}
+.asep::before,.asep::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.arow{display:grid;grid-template-columns:3.2em 1fr;gap:6px;padding:7px 14px 7px 8px;cursor:pointer;line-height:1.6;
+  border-left:3px solid transparent}
+.arow:hover{background:var(--sel)}
+.arow.on{background:var(--accent-soft);border-left-color:var(--accent)}
+.arow .n{color:var(--accent);text-align:right;font-size:.85em;padding-top:2px;font-variant-numeric:tabular-nums}
+.pad{padding:14px}
+
+/* book view: an open book; CSS columns are the pages, app.js shifts them */
+.book{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:var(--page);color:var(--pageink)}
+.bprog{height:3px;background:var(--line);flex:none}
+#bprogBar{height:100%;width:0;background:var(--accent);transition:width .2s}
+/* side padding = half the column gap, so neighbouring pages stay out of sight */
+.bookview{--pad:clamp(18px,3.5vw,56px);flex:1;min-height:0;position:relative;overflow:hidden;padding:20px var(--pad);touch-action:pan-y pinch-zoom}
+.bookview::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:76px;transform:translateX(-50%);pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--fold) 50%,transparent)}
+.bookview.one::before{display:none}
+.bookbody{height:100%;column-count:2;column-gap:calc(2*var(--pad));column-fill:auto}
+.bookview.one .bookbody{column-count:1}
+.bookbody.anim{transition:transform .35s ease}
+@media (prefers-reduced-motion:reduce){.bookbody.anim{transition:none}}
+.bhead{text-align:center;margin:0 0 22px;padding-top:14px;break-inside:avoid;break-after:avoid}
+.bord{color:var(--muted);margin:0;letter-spacing:.05em}
+.bhead h2{margin:.2em 0 0;color:var(--accent);font-size:calc(1.6em * var(--rs,1))}
+.bovi,.bshl{margin:0 0 14px}
+.bt{text-align:center;font-weight:700;color:var(--verse);font-size:calc(1.2em * var(--rs,1));line-height:1.75;
+  break-inside:avoid;break-after:avoid}
+.bt .line{display:block}
+/* a pada stays whole when it fits; one wider than the page column wraps inside it instead of spilling into the next page */
+.bt .pada{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.bt .pada + .pada{margin-left:.2em}
+.bnum{text-align:center;margin:6px 0;break-inside:avoid;break-before:avoid}
+.bn{display:inline-block;min-width:3.4em;padding:.1em .9em;border:1px solid var(--oval);border-radius:999px;background:none;
+  color:inherit;font-size:calc(.9em * var(--rs,1));font-weight:600;line-height:1.6;font-variant-numeric:tabular-nums}
+button.bn{cursor:pointer}
+button.bn:hover{background:var(--accent-soft);color:var(--accent)}
+.bsl{display:none}
+.noverse .bsl, body.noshl .bsl{display:inline}
+body.noshl .bsa{display:none}
+.bm{display:none;margin:0;text-align:justify;text-indent:2.4em;font-size:calc(1.06em * var(--rs,1));line-height:1.8}
+.bend{white-space:nowrap}
+body.showarth .bm, .bovi.open .bm{display:block}
+.bfin{text-align:center;color:var(--accent);margin:40px 0 20px;line-height:2;break-inside:avoid}
+.bpos{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:.85em;color:var(--muted)}
+.bpos .ghost{padding:.1em .6em}
+.bpos .ghost:disabled{opacity:.4;cursor:default}
+.bturn{display:flex;align-items:center;gap:10px}
+.bturn .ghost{padding:.1em 1em}
+
+@media (max-width:1000px){
+  .views .tl{display:none}
+  .views .ti{margin:0}
+}
+@media (max-width:720px){
+  body:not([data-view=words]) .adhlist{position:fixed;top:0;left:0;bottom:0;width:min(85vw,320px);z-index:50;
+    box-shadow:0 0 40px rgba(0,0,0,.35)}
+  body[data-view=adhyay] .layout, body[data-view=adhyay] .layout.side-hidden{grid-template-columns:1fr;grid-template-rows:45vh 1fr}
+  body[data-view=book] .layout, body[data-view=book] .layout.side-hidden{grid-template-columns:1fr;grid-template-rows:1fr}
+  .adhpane{border-right:none;border-bottom:1px solid var(--line)}
+  .bt{font-size:calc(1.08em * var(--rs,1))}
+  .bpos{padding:6px 10px;gap:4px 8px;justify-content:center}
+}
+body[data-view=adhyay] .reader.has-tika .tika{margin:24px 0 0;border-left:none;border-top:1px solid var(--line);padding:16px 0 0}
+
+/* Sanskrit shloka blocks */
+.shl{text-align:center;color:#7a3e12;font-family:"Noto Serif Devanagari","Sanskrit Text","Nirmala UI",serif}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]) .shl{color:#f2c08f} }
+:root[data-theme=dark] .shl{color:#f2c08f}
+.shl .shline{display:block}
+.shu{font-size:.8em;color:var(--muted);margin-bottom:2px;letter-spacing:.03em}
+body.noshl .shl{display:none}
+.shl.compact{margin:0 14px 6px;padding:6px 10px;font-size:.88em;line-height:1.6;border-radius:8px;cursor:pointer;background:var(--panel)}
+.shl.compact:hover{background:var(--accent-soft)}
+.asm{margin:0 18px 10px;font-size:.85em;color:var(--muted);line-height:1.65;text-align:center;font-style:italic}
+.shl.ctx{margin:10px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;font-size:calc(1em * var(--rs,1));line-height:1.75}
+
+/* ---- book selector, other-book links ---- */
+.booksel{font-weight:600;color:var(--accent)}   /* rest from the shared select style */
+.pother{margin:.3em 0 0;font-size:.9em}
+.pother a{color:var(--accent);margin-right:.6em;white-space:nowrap}
+body:not([data-book="dnyaneshwari"]) .dnyonly{display:none}
+.bovi.bcar{margin:0 0 4px}
+.bcar:has(.babh){break-inside:avoid}
+.bcar .bt{break-after:auto}
+.bcar .babh{break-before:auto}
+.babh{margin:18px 0 8px}
+.bhead + .bcar .babh{margin-top:0}
+body:not([data-book="dnyaneshwari"]) #tikatext, body:not([data-book="dnyaneshwari"]) #arth{white-space:pre-line}
+/* दासबोध: समास name under its heading; Sanskrit श्लोक printed between ओव्या */
+.babh .bsn{display:block;margin-top:4px;font-size:.82em;color:var(--muted)}
+.bshk,.ashl{text-align:center;color:#7a3e12;font-family:"Noto Serif Devanagari","Sanskrit Text","Nirmala UI",serif}
+.bshk .line,.ashl .line{display:block}
+.bshk{margin:2px 0 12px;font-size:.92em;line-height:1.7;break-inside:avoid}
+.ashl{margin:0 14px 6px;padding:6px 10px;font-size:.88em;line-height:1.6;border-radius:8px;background:var(--panel)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme=light]) .bshk,:root:not([data-theme=light]) .ashl{color:#f2c08f} }
+:root[data-theme=dark] .bshk,:root[data-theme=dark] .ashl{color:#f2c08f}

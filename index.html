@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ज्ञानेश्वरी शब्द-ओवी सूची</title>
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#b4531f">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="शब्दसूची">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>#openpage{display:none!important}   /* no page scans in the mobile copy */
+.pwanote{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99;background:var(--accent);color:#fff;
+  padding:.5em 1em;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.25);font-size:.9em}</style>
+<script src="pwa.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <button id="sideBtn" class="ghost sidebtn" title="शब्दसूची लपवा / दाखवा ( [ )" aria-label="शब्दसूची लपवा / दाखवा">☰</button>
+    <h1><span id="btitle">ज्ञानेश्वरी</span> <span id="vtitle">शब्द-ओवी सूची</span></h1>
+    <select id="bookSel" class="booksel" aria-label="ग्रंथ" title="ग्रंथ निवडा"></select>
+    <nav class="views" aria-label="दृश्य">
+      <button data-v="words" title="शब्दसूची — शब्द निवडा, त्याच्या ओव्या पहा"><span class="ti">🔤</span><span class="tl">शब्दसूची</span></button>
+      <button data-v="adhyay" title="अध्यायानुसार ओव्या"><span class="ti">📖</span><span class="tl" id="secTab">अध्याय</span></button>
+      <button data-v="book" title="संपूर्ण ग्रंथ सलग वाचा"><span class="ti">📚</span><span class="tl">ग्रंथ वाचन</span></button>
+    </nav>
+    <p id="stats" class="muted"></p>
+  </div>
+  <div class="searchbox">
+    <form id="tsForm" class="tsform" role="search">
+      <input id="ts" type="search" autocomplete="off" placeholder="ग्रंथात शोधा… (अनेक शब्द)" aria-label="ग्रंथात शोधा"
+        title="एक किंवा अनेक शब्द लिहा (उदा. सुंदर ते ध्यान) — ते सर्व असलेल्या ओव्या / चरण दिसतील (Enter)">
+      <button id="tsGo" class="ghost" type="submit" title="शोधा" aria-label="शोधा">🔍</button>
+      <label class="toggle" title="टिक केल्यास सर्व ग्रंथांत शोधले जाईल (पहिल्यांदा सर्व ग्रंथ उघडायला थोडा वेळ लागतो)"><input id="tsAll" type="checkbox"> सर्व ग्रंथ</label>
+    </form>
+    <button id="bmBtn" class="ghost" title="जतन केलेल्या ओव्या">☆ <span id="bmCount">0</span></button>
+    <div class="setwrap">
+      <button id="setBtn" class="ghost" title="सेटिंग्ज" aria-haspopup="true">⚙</button>
+      <div id="setPop" class="setpop" hidden>
+        <div class="setrow"><span>अक्षर आकार</span>
+          <span><button id="fsDown" class="ghost">A−</button> <button id="fsUp" class="ghost">A+</button></span></div>
+        <label class="setrow dnyonly"><span>ग्रंथ वाचनात अर्थ दाखवा</span><input id="showArth" type="checkbox"></label>
+        <label class="setrow dnyonly"><span>संस्कृत श्लोक दाखवा</span><input id="showShl" type="checkbox" checked></label>
+        <div class="setrow"><span>रंगसंगती</span>
+          <select id="theme"><option value="">आपोआप</option><option value="light">उजळ</option><option value="dark">गडद</option></select></div>
+      </div>
+    </div>
+  </div>
+  <nav id="alpha" class="alpha" aria-label="अक्षरसूची"></nav>
+</header>
+
+<main class="layout">
+  <aside class="words">
+    <div class="listhead"><span id="listInfo"></span><button id="sideClose" class="linkbtn sideClose" title="शब्दसूची लपवा">« लपवा</button></div>
+    <div class="wsearch">
+      <input id="q" type="search" autocomplete="off" placeholder="शब्द शोधा… (आत्मा / atma)" aria-label="शब्द शोधा">
+      <label class="toggle" title="टिक केल्यास शब्दाच्या आत कुठेही असलेला भाग शोधला जाईल (उदा. आत्म → परमात्मा); नसल्यास त्या अक्षरांनी सुरू होणारे शब्द."><input id="mode" type="checkbox"> शब्दात कुठेही</label>
+    </div>
+    <div id="wlist" class="vlist" tabindex="0"><div id="wspacer"></div></div>
+  </aside>
+
+  <aside id="adhList" class="adhlist">
+    <div class="listhead"><span>अनुक्रमणिका</span><button class="linkbtn sideClose" title="सूची लपवा">« लपवा</button></div>
+    <button id="resumeBtn" class="resume" hidden></button>
+    <div id="adhItems" class="adhitems"></div>
+  </aside>
+
+  <section id="adhPane" class="adhpane">
+    <div class="adhhead">
+      <div class="adhtitle"><strong id="adhName"></strong> <span id="adhInfo" class="muted"></span></div>
+      <div class="adhtools">
+        <button id="adhPrev" class="ghost" title="मागील अध्याय">‹</button>
+        <input id="adhQ" type="search" placeholder="अध्यायात शोधा…" autocomplete="off">
+        <input id="adhNo" type="number" min="1" placeholder="ओवी क्र." title="ओवी क्रमांकावर जा">
+        <button id="adhNext" class="ghost" title="पुढील अध्याय">›</button>
+      </div>
+    </div>
+    <div id="adhOvis" class="adhovis" tabindex="0"></div>
+  </section>
+
+  <section id="book" class="book">
+    <div class="bprog"><div id="bprogBar"></div></div>
+    <div id="bookView" class="bookview"><div id="bookBody" class="bookbody"></div></div>
+    <div class="bpos"><span id="bposText"></span>
+      <span class="bturn"><button id="bPrev" class="ghost" title="मागील पान ( ← )" aria-label="मागील पान">‹</button>
+        <button id="bNext" class="ghost" title="पुढील पान ( → )" aria-label="पुढील पान">›</button></span>
+      <span><button id="bfsDown" class="ghost" title="अक्षर लहान">A−</button> <button id="bfsUp" class="ghost" title="अक्षर मोठे">A+</button></span></div>
+  </section>
+
+  <section id="reader" class="reader">
+    <div class="empty" id="empty">
+      <p class="big">॥ श्री ॥</p>
+      <p>डावीकडील सूचीतून एखादा शब्द निवडा — त्या शब्दाच्या सर्व <span id="emptyU">ओव्या</span> दिसतील; किंवा वरच्या “ग्रंथात शोधा” मध्ये अभंगातील / ओवीतील शब्द लिहा.</p>
+      <p class="muted" id="samples">उदा. <a href="#w=आत्मा">आत्मा</a> · <a href="#w=ज्ञान">ज्ञान</a> · <a href="#w=भक्ति">भक्ति</a></p>
+    </div>
+    <article id="ovi" class="ovi" hidden>
+      <div class="ref" id="oref"></div>
+      <div id="oshl"></div>
+      <blockquote id="otext"></blockquote>
+      <div class="actions">
+        <button id="prev" class="ghost">‹ मागील</button>
+        <button id="next" class="ghost">पुढील ›</button>
+        <button id="copy" class="ghost" title="ओवी व संदर्भ कॉपी करा">📋 कॉपी</button>
+        <button id="star" class="ghost">☆ जतन</button>
+        <button id="back" class="ghost">शब्दाच्या ओव्या</button>
+        <button id="inAdh" class="ghost" title="ही ओवी अध्यायात, आजूबाजूच्या ओव्यांसह पहा">📖 <span id="inAdhL">अध्यायात उघडा</span></button>
+        <button id="inBook" class="ghost" title="येथून पुढे ग्रंथ सलग वाचा">📚 येथून वाचा</button>
+      </div>
+      <h3 id="chipsHead">या ओवीतील शब्द</h3>
+      <div id="chips" class="chips"></div>
+    </article>
+    <aside id="tika" class="tika" hidden>
+      <section class="arth">
+        <h3><span id="arthHead">अर्थ</span> <span id="arthSrc" class="muted">— गूढार्थदीपिका</span></h3>
+        <p id="arth"></p>
+        <p id="anote" class="muted anote" hidden></p>
+      </section>
+      <section id="tikabox" class="tikabox" hidden>
+        <h3><span id="tikaHead">गूढार्थदीपिका</span> <span id="tikarange" class="muted"></span></h3>
+        <p id="tikatext"></p>
+      </section>
+      <details id="shlokabox" class="shloka" hidden>
+        <summary>श्लोकार्थ <span id="shlokaref" class="muted"></span></summary>
+        <p id="shlokatext"></p>
+      </details>
+      <p class="srcline">
+        <button id="openpage" class="linkbtn">मूळ पान पहा <span id="tlabel"></span> ↗</button>
+        <span id="ocrNote" class="muted">· मजकूर OCR द्वारे; किरकोळ चुका असू शकतात.</span>
+      </p>
+    </aside>
+  </section>
+</main>
+
+<dialog id="pagedlg" class="pagedlg">
+  <div class="tikahead">
+    <strong id="plabel"></strong>
+    <div class="tikanav">
+      <button id="tprev" class="ghost" aria-label="मागील पान">‹</button>
+      <button id="tnext" class="ghost" aria-label="पुढील पान">›</button>
+      <button id="tzoom" class="ghost">मोठे</button>
+      <a id="tfull" class="ghost" target="_blank">पूर्ण आकार ↗</a>
+      <button id="tclose" class="ghost" aria-label="बंद">✕</button>
+    </div>
+  </div>
+  <div id="tbody" class="tikabody"><img id="timg" alt="गूढार्थदीपिका पान"></div>
+</dialog>
+
+<dialog id="pop">
+  <div class="pophead">
+    <div>
+      <h2 id="pword"></h2>
+      <p id="pinfo" class="muted"></p>
+      <p id="pother" class="pother" hidden></p>
+    </div>
+    <select id="adh" aria-label="अध्याय"></select>
+    <select id="saint" aria-label="संत" hidden></select>
+    <button id="pclose" class="ghost" aria-label="बंद">✕</button>
+  </div>
+  <ol id="plist" class="plist"></ol>
+  <button id="pmore" class="linkbtn pmore" hidden></button>
+</dialog>
+
+<script src="books.js"></script>   <!-- picks the book, then loads its data and app.js -->
+</body>
+</html>
