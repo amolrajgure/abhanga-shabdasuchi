@@ -12,5 +12,11 @@
     if (e.data === "cached") note("ऑफलाइन वापरासाठी तयार ✓");
     if (e.data === "failed") note("सर्व फाइली उतरल्या नाहीत — इंटरनेट चालू ठेवून पुन्हा उघडा");
   });
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // a new version took over: reload once so it shows now, not only next time
+  if (navigator.serviceWorker.controller) {
+    let done = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!done) { done = true; location.reload(); } });
+  }
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+    .then((r) => r.update()).catch(() => {}));
 })();
