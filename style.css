@@ -304,3 +304,5 @@ body:not([data-book="dnyaneshwari"]) #tikatext, body:not([data-book="dnyaneshwar
 .ashl{margin:0 14px 6px;padding:6px 10px;font-size:.88em;line-height:1.6;border-radius:8px;background:var(--panel)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme=light]) .bshk,:root:not([data-theme=light]) .ashl{color:#f2c08f} }
 :root[data-theme=dark] .bshk,:root[data-theme=dark] .ashl{color:#f2c08f}
+#fsDown,#bfsDown{font-size:.85em}
+#fsUp,#bfsUp{font-size:1.05em;font-weight:600}
