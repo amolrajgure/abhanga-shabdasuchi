@@ -132,6 +132,13 @@
   const BIDS = Object.keys(window.BOOKS), BORDER = [BID, ...BIDS.filter((x) => x !== BID)];
   const FOLDS = {}, ROMS = {};
   let curSearch = null, showAll = false, allLoaded = false;
+  // the searched words, marked where an ओवी opens (reader, ग्रंथ वाचन) until a word is chosen or the box is emptied
+  let hlSearch = null, bookStale = false;
+  const setHl = (x) => { hlSearch = x; bookStale = true; };
+  function searchToks(q) {
+    const rom = isRoman(q);
+    return { rom, toks: rom ? q.split(/\s+/).map(loose).filter(Boolean) : fold(q).split(" ").filter(Boolean) };
+  }
   const bookOV = (id) => (id === BID ? OV : ((window.BOOKS[id].data() || {}).o || null));
   const refIn = (id, o) => (id === BID ? refOf(o) : dev(window.BOOKS[id].ref(o)));
   function loadAllBooks() {                          // the data file of every other book (no meanings)
@@ -157,9 +164,9 @@
   }
   async function textSearch(q, { popup = true, all = $("tsAll").checked } = {}) {
     q = q.trim(); if (!q) return;
-    const rom = isRoman(q);
-    const toks = rom ? q.split(/\s+/).map(loose).filter(Boolean) : fold(q).split(" ").filter(Boolean);
+    const { rom, toks } = searchToks(q);
     if (!toks.length) return;
+    setHl({ toks, rom });
     curWord = -1; showAll = false; renderList();
     $("pword").textContent = `“${q}”`; popText(true);
     if (document.activeElement !== $("pq")) $("pq").value = q;
@@ -215,7 +222,7 @@
     clearTimeout(liveT);
     liveT = setTimeout(async () => {
       const q = v.trim();
-      if (!q) { if (curSearch && pop.open) { $("plist").innerHTML = ""; $("pinfo").textContent = ""; $("pmore").hidden = true; } return; }
+      if (!q) { setHl(null); if (curSearch && pop.open) { $("plist").innerHTML = ""; $("pinfo").textContent = ""; $("pmore").hidden = true; } return; }
       if ([...q.replace(/\s/g, "")].length < 2) return;
       const fromTop = document.activeElement === $("ts");
       await textSearch(v);
@@ -255,6 +262,7 @@
   // exact: mark words equal to `word` (word popup), else words that contain it (search).
   function highlight(text, word, exact = true) {
     if (!word) return esc(text);
+    if (typeof word === "object") return highlightAll(text, word);   // a search: every word holding a searched one
     const parts = text.split(/(\s+)/);
     const hit = (p) => (exact ? p === word || p === word + "-" : p.includes(word));
     const any = parts.some(hit);
@@ -293,7 +301,7 @@
   // ---------- popup: word → ovis ----------
   const pop = $("pop");
   function openWord(wi, { popup = true } = {}) {
-    curWord = wi; curSearch = null; renderList();
+    curWord = wi; curSearch = null; setHl(null); renderList();
     const [word, ovis] = WORDS[wi];
     $("pword").textContent = word; popText(false);
     const adh = [...new Set(ovis.map((o) => OV[o][0]))].sort((a, b) => a - b);
@@ -360,7 +368,7 @@
   // ---------- reader ----------
   function showOvi(oi) {
     curOvi = oi;
-    const o = OV[oi], word = curWord >= 0 ? WORDS[curWord][0] : "";
+    const o = OV[oi], word = curWord >= 0 ? WORDS[curWord][0] : hlSearch || "";
     $("empty").hidden = true; $("ovi").hidden = false;
     $("oref").textContent = BK.byAbhang
       ? `${BK.title} · ${BK.secNames[o[0]]} · ${subLabel(o)} · ${BK.unit} ${dev(o[2])}`
@@ -497,7 +505,7 @@
   function updBm() { $("bmCount").textContent = dev(bookmarks.length); }
   $("bmBtn").onclick = () => {
     if (!bookmarks.length) return;
-    curWord = -1; curSearch = null; renderList(); $("pmore").hidden = true;
+    curWord = -1; curSearch = null; setHl(null); renderList(); $("pmore").hidden = true;
     popText(false); $("pword").textContent = `जतन केलेले ${BK.units}`.replace("जतन केलेले ओव्या", "जतन केलेल्या ओव्या");
     $("pinfo").textContent = `${dev(bookmarks.length)} ${BK.units}`;
     $("adh").innerHTML = ""; $("pother").hidden = true; $("saint").hidden = true;
@@ -551,7 +559,7 @@
     const pb = p.get("b") || "dnyaneshwari";
     if (pb !== BID && window.BOOKS[pb] && !reloaded) { reloaded = true; return location.reload(); }   // link to another book
     const w = p.get("w"), o = p.get("o"), v = p.get("v") || "words", sq = p.get("s"), sa = p.get("a") === "1";
-    if (sq) { $("ts").value = sq; if (sa) $("tsAll").checked = true; }
+    if (sq) { $("ts").value = sq; if (sa) $("tsAll").checked = true; if (o) setHl(searchToks(sq)); }
     const oiOf = (s) => OV.findIndex((x) => BK.key(x) === s);
     if (v === "book") { setView("book", { target: o ? oiOf(o) : -1 }); return; }
     setView(v === "adhyay" ? "adhyay" : "words", { quiet: true });
@@ -802,7 +810,7 @@
           ? `<div class="bnum babh"><button class="bn" data-o="${oi}" title="${BK.sec} दृश्यात उघडा">${BK.subHead ? BK.subHead(+s) : BK.sub + " " + dev(s)}</button>` +
             (SN[`${a}.${s}`] || BYS[s] ? `<span class="bsn">${SN[`${a}.${s}`] || BYS[s]}</span>` : "") + `</div>` : "";
         lastS = s;
-        h += `<div class="bovi bcar" data-o="${oi}">${head}<div class="bt">${oviHTML(o[3], "", o[2])}</div></div>` + shlHTML(oi, "bshk");
+        h += `<div class="bovi bcar" data-o="${oi}">${head}<div class="bt">${oviHTML(o[3], hlSearch || "", o[2])}</div></div>` + shlHTML(oi, "bshk");
         continue;
       }
       if (s && s !== lastS) {
@@ -815,7 +823,7 @@
       }
       if (s) lastS = s;
       const ar = arthOf(oi);
-      h += `<div class="bovi" data-o="${oi}"><div class="bt">${oviHTML(o[3], "")}</div>` +
+      h += `<div class="bovi" data-o="${oi}"><div class="bt">${oviHTML(o[3], hlSearch || "")}</div>` +
         `<div class="bnum"><button class="bn" title="${BK.sec} दृश्यात उघडा">${dev(o[2])}</button></div>` +
         (ar ? `<p class="bm">${mean(ar)}${end(o[2])}</p>` : "") + `</div>`;
     }
@@ -876,6 +884,7 @@
     goSpread(i > 0 ? Math.min(spreadOf(bPages[i]) + carry, spreadOf(pageOf(bEls[i], true))) : 0);
   }
   function bookGoto(oi) {
+    if (bookStale) { bookStale = false; bookP = -1; sP0 = sP1 = -1; }      // search marks changed: build the pages again
     if (smode) {
       const k = PART_OF.get(oi);
       if (bookP < 0 || k < sP0 || k > sP1) sRender(k);
