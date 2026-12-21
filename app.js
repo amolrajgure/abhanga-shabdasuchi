@@ -711,6 +711,60 @@
   const bview = $("bookView"), bbody = $("bookBody");
   let bookP = -1, bEls = [], bPages = [];           // rendered part, its .bovi elements and the page each starts on
   let spread = 0, spreads = 1, perSpread = 2, pageStep = 0, bSize = "";
+  // phone (narrow, or landscape with a short screen): one page that scrolls downward;
+  // parts sP0..sP1 are shown one under the other, more are added as the reader scrolls
+  let smode = false, sP0 = -1, sP1 = -1;
+  const wantScroll = () => bview.clientWidth <= 800 || matchMedia("(pointer:coarse) and (max-height:500px)").matches;
+  function setMode() {
+    const sm = wantScroll();
+    if (sm === smode) return false;
+    smode = sm; bookP = -1;
+    bview.classList.toggle("scroll", sm);
+    bbody.classList.remove("anim"); bbody.style.transform = ""; bview.scrollTop = 0;
+    return true;
+  }
+  function sRender(k) {
+    bookP = sP0 = sP1 = k;
+    bbody.replaceChildren(partSection(PARTS[k]));
+  }
+  function sScrollTo(oi) {
+    let el = bbody.querySelector(`.bovi[data-o="${oi}"]`);
+    if (!el) return;
+    if (PARTS[PART_OF.get(oi)].ois[0] === oi) el = el.closest(".badh");   // a part's first ovi: show its heading too
+    bview.scrollTop = el.offsetTop - 8;
+  }
+  // keep a screen and a half of text above and below; at most 3 parts in the page
+  function sFill() {
+    const h = bview.clientHeight;
+    if (bview.scrollHeight - bview.scrollTop - h < 1.5 * h && PARTS[sP1 + 1]) {
+      bbody.append(partSection(PARTS[++sP1]));
+      if (sP1 - sP0 > 2) {
+        const before = bview.scrollHeight;
+        bbody.firstElementChild.remove(); sP0++;
+        bview.scrollTop -= before - bview.scrollHeight;
+      }
+    }
+    if (bview.scrollTop < h && PARTS[sP0 - 1]) {
+      const before = bview.scrollHeight;
+      bbody.prepend(partSection(PARTS[--sP0]));
+      bview.scrollTop += bview.scrollHeight - before;
+      if (sP1 - sP0 > 2) { bbody.lastElementChild.remove(); sP1--; }
+    }
+  }
+  // the reading place = the first ovi not yet scrolled past
+  function sTrack() {
+    const els = bbody.querySelectorAll(".bovi"), top = bview.getBoundingClientRect().top + 4;
+    if (!els.length) return;
+    let lo = 0, hi = els.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (els[m].getBoundingClientRect().bottom > top) hi = m; else lo = m + 1; }
+    readPos = +els[lo].dataset.o; bookP = PART_OF.get(readPos);
+    trackPos();
+  }
+  let sRaf = 0;
+  bview.addEventListener("scroll", () => {
+    if (!smode || sRaf) return;
+    sRaf = requestAnimationFrame(() => { sRaf = 0; sFill(); sTrack(); });
+  }, { passive: true });
   function partSection({ a, ois, s: shown }) {
     const sec = document.createElement("section");
     sec.className = "badh"; sec.dataset.a = a;
@@ -761,6 +815,7 @@
   function measureBook() {
     if (bookP < 0 || !bview.clientWidth) return;
     bSize = bview.clientWidth + "x" + bview.clientHeight;
+    if (smode) return;
     perSpread = bview.clientWidth > 800 ? 2 : 1;
     bview.classList.toggle("one", perSpread === 1);
     const gap = parseFloat(getComputedStyle(bbody).columnGap);
@@ -784,19 +839,34 @@
   }
   // re-split the pages after a size or setting change, staying at the same ovi
   function layoutBook() {
-    if (bookP < 0 || !bview.clientWidth) return;
+    if (!bview.clientWidth) return;
+    if (setMode() || smode) {
+      bSize = bview.clientWidth + "x" + bview.clientHeight;
+      if (readPos < 0) return;
+      if (bookP < 0) return bookGoto(readPos);
+      sScrollTo(readPos); return sFill();
+    }
+    if (bookP < 0) return;
     const i = PARTS[bookP].ois.indexOf(readPos);
     const carry = i > 0 && bPages.length ? Math.max(0, spread - spreadOf(bPages[i])) : 0;
     measureBook();
     goSpread(i > 0 ? Math.min(spreadOf(bPages[i]) + carry, spreadOf(pageOf(bEls[i], true))) : 0);
   }
   function bookGoto(oi) {
+    if (smode) {
+      const k = PART_OF.get(oi);
+      if (bookP < 0 || k < sP0 || k > sP1) sRender(k);
+      readPos = oi; bookP = k;
+      sScrollTo(oi); sFill(); sScrollTo(oi);
+      return trackPos();
+    }
     renderBook(PART_OF.get(oi));
     const i = PARTS[bookP].ois.indexOf(oi);
     readPos = oi;
     goSpread(i > 0 ? spreadOf(bPages[i]) : 0);
   }
   function turn(d) {
+    if (smode) return bview.scrollBy({ top: d * 0.9 * bview.clientHeight, behavior: "smooth" });
     const s = spread + d;
     if (s >= 0 && s < spreads) { spread = s; readFromSpread(); return goSpread(s, true); }
     if (!PARTS[bookP + d]) return;
@@ -805,6 +875,7 @@
     readFromSpread(); goSpread(spread);
   }
   function openBook(target) {
+    if (bview.clientWidth) setMode();
     if (target >= 0) { measureBook(); return bookGoto(target); }
     if (bookP >= 0) return layoutBook();                  // keep the current place
     const saved = load(SK("read")), si = saved ? ORDER.find((oi) => keyOf(oi) === saved) : undefined;
@@ -820,13 +891,13 @@
     if (e.target.closest(".bn")) { curWord = -1; showOvi(+bo.dataset.o); setView("adhyay"); return; }
     if (!document.body.classList.contains("showarth") && !getSelection().toString()) {
       bo.classList.toggle("open");
-      readPos = +bo.dataset.o; layoutBook();
+      readPos = +bo.dataset.o; if (!smode) layoutBook();
     }
   });
   // mouse wheel / trackpad: one page turn per gesture
   let wheelT = 0;
   bview.addEventListener("wheel", (e) => {
-    if (e.ctrlKey) return;
+    if (e.ctrlKey || smode) return;
     e.preventDefault();
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, fresh = e.timeStamp - wheelT > 150;
     if (!d) return;
@@ -837,14 +908,17 @@
   let touch0 = null;
   bview.addEventListener("touchstart", (e) => { touch0 = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
   bview.addEventListener("touchend", (e) => {
-    if (!touch0 || getSelection().toString()) return;
+    if (!touch0 || smode || getSelection().toString()) return;
     const t = e.changedTouches[0], dx = t.clientX - touch0.clientX, dy = t.clientY - touch0.clientY;
     touch0 = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) turn(dx < 0 ? 1 : -1);
   });
   // window resize, contents list shown / hidden
   new ResizeObserver(() => {
-    if (vmode === "book" && bSize !== bview.clientWidth + "x" + bview.clientHeight) layoutBook();
+    if (vmode !== "book" || bSize === bview.clientWidth + "x" + bview.clientHeight) return;
+    // phone address bar showing / hiding changes only the height: nothing to re-lay
+    if (smode && wantScroll() && bSize.startsWith(bview.clientWidth + "x")) { bSize = bview.clientWidth + "x" + bview.clientHeight; return; }
+    layoutBook();
   }).observe(bview);
   let saveT;
   function trackPos() {
@@ -853,8 +927,13 @@
     $("bposText").textContent = BK.byAbhang
       ? `${BK.sec} ${dev(o[0])} · ${BK.sub} ${dev(o[1])} · ${BK.unit} ${dev(o[2])}`
       : `अध्याय ${dev(o[0])} · ओवी ${dev(o[2])} / ${dev(BY_A[o[0]].length)}`;
-    $("bPrev").disabled = bookP === 0 && spread === 0;
-    $("bNext").disabled = bookP === PARTS.length - 1 && spread === spreads - 1;
+    if (smode) {
+      $("bPrev").disabled = sP0 === 0 && bview.scrollTop <= 30;
+      $("bNext").disabled = sP1 === PARTS.length - 1 && bview.scrollTop + bview.clientHeight >= bview.scrollHeight - 2;
+    } else {
+      $("bPrev").disabled = bookP === 0 && spread === 0;
+      $("bNext").disabled = bookP === PARTS.length - 1 && spread === spreads - 1;
+    }
     $("bprogBar").style.width = ((k + 1) / ORDER.length * 100).toFixed(2) + "%";
     clearTimeout(saveT);
     saveT = setTimeout(() => { store(SK("read"), keyOf(readPos)); updAdhItems(); setHash(); }, 400);

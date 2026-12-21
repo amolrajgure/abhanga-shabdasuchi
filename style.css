@@ -207,6 +207,10 @@ body[data-view=adhyay] #empty{display:none}
 .bookview.one::before{display:none}
 .bookbody{height:100%;column-count:2;column-gap:calc(2*var(--pad));column-fill:auto}
 .bookview.one .bookbody{column-count:1}
+/* phone: one page scrolling downward (app.js sets .scroll) */
+.bookview.scroll{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.bookview.scroll::before{display:none}
+.bookview.scroll .bookbody{height:auto;column-count:auto;columns:auto;max-width:42em;margin:0 auto}
 .bookbody.anim{transition:transform .35s ease}
 @media (prefers-reduced-motion:reduce){.bookbody.anim{transition:none}}
 .bhead{text-align:center;margin:0 0 22px;padding-top:14px;break-inside:avoid;break-after:avoid}
