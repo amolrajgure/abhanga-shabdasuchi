@@ -100,7 +100,9 @@
   list.addEventListener("scroll", () => requestAnimationFrame(renderList));
   window.addEventListener("resize", renderList);
   list.addEventListener("click", (e) => {
-    const r = e.target.closest(".wrow"); if (r) openWord(+r.dataset.wi);
+    const r = e.target.closest(".wrow"); if (!r) return;
+    if (isNarrow()) setSide(true, false);              // phone: fold the list, the ओवी gets the screen
+    openWord(+r.dataset.wi);
   });
 
   // ---------- search ----------
@@ -248,6 +250,7 @@
     const b = document.createElement("button"); b.textContent = L;
     b.onclick = () => {
       $("q").value = ""; $("mode").checked = false; view = WORDS.map((_, i) => i);
+      if (isNarrow()) setSide(false, false);             // phone: a letter brings the list back
       const i = WORDS.findIndex((w) => w[0].startsWith(L));
       document.querySelectorAll(".alpha button").forEach((x) => x.classList.toggle("on", x === b));
       renderList(); if (i >= 0) { list.scrollTop = i * ROW; renderList(); }
@@ -488,7 +491,7 @@
     const z = $("tbody").classList.toggle("zoom");
     $("tzoom").textContent = z ? "लहान" : "मोठे";
   };
-  $("chips").addEventListener("click", (e) => { const b = e.target.closest("button[data-wi]"); if (b) openWord(+b.dataset.wi); });
+  $("chips").addEventListener("click", (e) => { const b = e.target.closest("button[data-wi]"); if (b) { if (isNarrow()) setSide(true, false); openWord(+b.dataset.wi); } });
   $("prev").onclick = () => showOvi(curOvi - 1);
   $("next").onclick = () => showOvi(curOvi + 1);
   $("back").onclick = () => curWord >= 0 && openWord(curWord);
@@ -571,16 +574,17 @@
     if (sq && !w && !o) textSearch(sq, { all: sa });          // with o: the box is filled, no search (and no load)
     if (o) {
       const oi = oiOf(o);
-      if (oi >= 0) showOvi(oi);
+      if (oi >= 0) { showOvi(oi); if (isNarrow() && v !== "book") setSide(true, false); }
     }
   }
   window.addEventListener("hashchange", fromHash);
 
   // ---------- collapsible word list ----------
-  function setSide(hide) {
+  // save = false: a phone's automatic fold, not the user's own choice (kept for the desktop)
+  function setSide(hide, save = true) {
     document.querySelector(".layout").classList.toggle("side-hidden", hide);
     $("sideBtn").classList.toggle("on", !hide);
-    try { localStorage.setItem("dny-side", hide ? "1" : "0"); } catch (e) {}   // shared by all books
+    if (save) try { localStorage.setItem("dny-side", hide ? "1" : "0"); } catch (e) {}   // shared by all books
     if (!hide) requestAnimationFrame(renderList);
   }
   const isNarrow = () => matchMedia("(max-width:720px)").matches;
@@ -588,10 +592,11 @@
   $("sideBtn").onclick = toggleSide;
   document.querySelectorAll(".sideClose").forEach((b) => (b.onclick = () => setSide(true)));
   // focusing the search box brings the list back
-  $("q").addEventListener("focus", () => setSide(false));
+  $("q").addEventListener("focus", () => setSide(false, !isNarrow()));
+  $("q").addEventListener("input", () => { if (isNarrow()) setSide(false, false); });
   let sideInit = false;
   try { sideInit = localStorage.getItem("dny-side") === "1"; } catch (e) {}
-  setSide(sideInit);
+  if (isNarrow()) setSide(false, false); else setSide(sideInit);   // phone: start with the list shown
 
   // =====================================================================
   //  Views: शब्दसूची (words) · अध्याय (adhyay) · ग्रंथ वाचन (book)
@@ -615,7 +620,7 @@
   function setView(v, { quiet = false, target = -1 } = {}) {
     vmode = v;
     document.body.dataset.view = v;
-    if (isNarrow() && v !== "words") setSide(true);   // contents opens as a drawer on phones
+    if (isNarrow() && v !== "words") setSide(true, false);   // contents opens as a drawer on phones
     document.querySelectorAll(".views button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
     $("vtitle").textContent = VTITLE[v];
     store(SK("view"), v);

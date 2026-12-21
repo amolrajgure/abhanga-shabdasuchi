@@ -137,6 +137,10 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
   .reader{padding:18px 16px}
   blockquote{font-size:1.2em;padding:14px 16px}
   .plist li{grid-template-columns:1fr;gap:2px}
+  /* a word chosen: the list folds, its search row stays above the ओवी */
+  body[data-view=words] .layout.side-hidden{grid-template-rows:auto 1fr}
+  body[data-view=words] .layout.side-hidden .words{display:flex}
+  body[data-view=words] .layout.side-hidden .words .listhead, body[data-view=words] .layout.side-hidden #wlist{display:none}
 }
 .anote{margin-top:10px !important;font-size:.85em;font-style:italic}
 
@@ -146,6 +150,7 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
 .views button:hover{color:var(--accent)}
 .views button.on{background:var(--accent);color:#fff}
 .views .ti{margin-right:4px}
+.views .ti.dv{display:inline-block;font-weight:700;font-size:.78em;line-height:1.35;padding:0 .28em;border:1.5px solid currentColor;border-radius:4px;vertical-align:.08em}
 body:not([data-view=words]) .alpha{display:none}
 body[data-view=words] #adhList, body[data-view=words] #adhPane, body[data-view=words] #book{display:none}
 body[data-view=adhyay] .words, body[data-view=adhyay] #book{display:none}
