@@ -161,7 +161,8 @@
     const toks = rom ? q.split(/\s+/).map(loose).filter(Boolean) : fold(q).split(" ").filter(Boolean);
     if (!toks.length) return;
     curWord = -1; showAll = false; renderList();
-    $("pword").textContent = `“${q}”`;
+    $("pword").textContent = `“${q}”`; popText(true);
+    if (document.activeElement !== $("pq")) $("pq").value = q;
     $("pother").hidden = true;
     if (all && !allLoaded) {
       $("pinfo").textContent = "सर्व ग्रंथ उघडत आहे…"; $("plist").innerHTML = ""; $("adh").innerHTML = "";
@@ -206,7 +207,29 @@
       return p.trim() && k && toks.some((t) => k.includes(t)) ? `<mark>${esc(p)}</mark>` : esc(p);
     }).join("");
   }
-  $("tsForm").addEventListener("submit", (e) => { e.preventDefault(); textSearch($("ts").value); });
+  $("tsForm").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(liveT); textSearch($("ts").value); });
+  // search while typing: in the top box, then (once the results open) in the box at the top of the results
+  let liveT;
+  function popText(on) { $("pword").hidden = on; $("pq").hidden = !on; }
+  function liveSearch(v) {
+    clearTimeout(liveT);
+    liveT = setTimeout(async () => {
+      const q = v.trim();
+      if (!q) { if (curSearch && pop.open) { $("plist").innerHTML = ""; $("pinfo").textContent = ""; $("pmore").hidden = true; } return; }
+      if ([...q.replace(/\s/g, "")].length < 2) return;
+      const fromTop = document.activeElement === $("ts");
+      await textSearch(v);
+      if (fromTop && pop.open) {                       // carry on typing in the results' own box
+        const pq = $("pq"); pq.value = v; pq.focus(); pq.setSelectionRange(v.length, v.length);
+      }
+    }, 300);
+  }
+  $("ts").addEventListener("input", (e) => liveSearch(e.target.value));
+  $("pq").addEventListener("input", (e) => { $("ts").value = e.target.value; liveSearch(e.target.value); });
+  $("pq").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); clearTimeout(liveT); textSearch($("pq").value); }
+    if (e.key === "Escape") { e.preventDefault(); clearTimeout(liveT); pop.close(); }   // close, rather than only empty the box
+  });
   try { $("tsAll").checked = localStorage.getItem("dny-tsall") === "1"; } catch (e) {}
   $("tsAll").addEventListener("change", () => {
     try { localStorage.setItem("dny-tsall", $("tsAll").checked ? "1" : "0"); } catch (e) {}
@@ -272,7 +295,7 @@
   function openWord(wi, { popup = true } = {}) {
     curWord = wi; curSearch = null; renderList();
     const [word, ovis] = WORDS[wi];
-    $("pword").textContent = word;
+    $("pword").textContent = word; popText(false);
     const adh = [...new Set(ovis.map((o) => OV[o][0]))].sort((a, b) => a - b);
     $("pinfo").textContent = `${dev(ovis.length)} ${BK.units} · ${dev(adh.length)} ${BK.secs}`;
     $("adh").innerHTML = `<option value="">सर्व ${BK.sec}</option>` +
@@ -475,7 +498,7 @@
   $("bmBtn").onclick = () => {
     if (!bookmarks.length) return;
     curWord = -1; curSearch = null; renderList(); $("pmore").hidden = true;
-    $("pword").textContent = `जतन केलेले ${BK.units}`.replace("जतन केलेले ओव्या", "जतन केलेल्या ओव्या");
+    popText(false); $("pword").textContent = `जतन केलेले ${BK.units}`.replace("जतन केलेले ओव्या", "जतन केलेल्या ओव्या");
     $("pinfo").textContent = `${dev(bookmarks.length)} ${BK.units}`;
     $("adh").innerHTML = ""; $("pother").hidden = true; $("saint").hidden = true;
     $("plist").innerHTML = bookmarks.map((o) =>
