@@ -167,6 +167,13 @@ body[data-view=adhyay] #empty{display:none}
   border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:8px 12px;min-width:250px}
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;font-size:.9em}
 .setrow + .setrow{border-top:1px solid var(--line)}
+.sharedlg{width:min(420px,94vw)}
+.sharehead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sharebody{padding:14px 18px;text-align:center;overflow:auto}
+#shareQr{width:min(230px,70vw);background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line)}
+.shareurl{word-break:break-all;font-size:.85em;margin:.6em 0}
+.sharebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sharehelp{font-size:.85em;line-height:1.7;text-align:left}
 .setpop select{border-radius:6px;padding-top:2px;padding-bottom:2px}
 
 /* adhyay list (contents) */

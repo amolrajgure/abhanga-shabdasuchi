@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="शब्दसूची">
+<meta name="apple-mobile-web-app-title" content="अभंग सूची">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -49,6 +49,7 @@
         <label class="setrow dnyonly"><span>संस्कृत श्लोक दाखवा</span><input id="showShl" type="checkbox" checked></label>
         <div class="setrow"><span>रंगसंगती</span>
           <select id="theme"><option value="">आपोआप</option><option value="light">उजळ</option><option value="dark">गडद</option></select></div>
+        <div class="setrow" id="shareRow" hidden><span>ॲप शेअर करा</span><button id="shareBtn" class="ghost">📤 शेअर</button></div>
       </div>
     </div>
   </div>
@@ -149,6 +150,18 @@
     </div>
   </div>
   <div id="tbody" class="tikabody"><img id="timg" alt="गूढार्थदीपिका पान"></div>
+</dialog>
+
+<dialog id="sharedlg" class="sharedlg">
+  <div class="sharehead"><strong>ॲप शेअर करा</strong><button id="shareClose" class="ghost" aria-label="बंद">✕</button></div>
+  <div class="sharebody">
+    <img id="shareQr" src="share-qr.svg" data-url="https://amolrajgure.github.io/abhanga-shabdasuchi/" alt="ॲपच्या लिंकचा QR कोड" hidden>
+    <p id="shareUrl" class="shareurl"></p>
+    <p class="sharebtns"><button id="shareGo" class="ghost">📤 शेअर करा</button> <button id="shareCopy" class="ghost">लिंक कॉपी करा</button></p>
+    <p class="muted sharehelp">दुसऱ्या फोनवर हा QR कोड कॅमेऱ्याने स्कॅन करा किंवा लिंक पाठवा (ब्लूटूथ, WhatsApp…).
+      ती लिंक एकदा इंटरनेटसह उघडा — “ऑफलाइन वापरासाठी तयार ✓” दिसले की ॲप इंटरनेटशिवाय चालते.
+      होम स्क्रीनवर जोडण्यासाठी: Chrome ⋮ → Add to Home screen.</p>
+  </div>
 </dialog>
 
 <dialog id="pop">

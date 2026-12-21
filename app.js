@@ -989,6 +989,25 @@
   const setTheme = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; $("theme").value = t; store("dny-theme", t); };
   setTheme(load("dny-theme") || "");
   $("theme").onchange = (e) => setTheme(e.target.value);
+  // share the app (mobile copy, on http/https): the phone's share menu, the link, a QR code made at build time
+  if (/^https?:/.test(location.protocol)) {
+    const url = location.origin + location.pathname.replace(/index\.html$/, ""), sd = $("sharedlg"), qr = $("shareQr");
+    $("shareRow").hidden = false;
+    $("shareUrl").textContent = url;
+    $("shareGo").hidden = !navigator.share;
+    // the QR holds the link it was built for (make_mobile.py --url): show it only when that is this page's link
+    const qrOk = () => { qr.hidden = !(qr.naturalWidth && qr.dataset.url === url); };
+    qr.onload = qrOk; qr.onerror = () => { qr.hidden = true; };
+    if (qr.complete) qrOk();
+    $("shareBtn").onclick = () => { $("setPop").hidden = true; sd.showModal(); };
+    $("shareClose").onclick = () => sd.close();
+    sd.addEventListener("click", (e) => { if (e.target === sd) sd.close(); });
+    $("shareGo").onclick = () => navigator.share({ title: "अभंग शब्दसूची", text: "संतसाहित्य शब्दसूची — इंटरनेटशिवाय चालणारे ॲप", url }).catch(() => {});
+    $("shareCopy").onclick = async () => {
+      try { await navigator.clipboard.writeText(url); $("shareCopy").textContent = "कॉपी झाली ✓"; }
+      catch (e) { getSelection().selectAllChildren($("shareUrl")); }
+    };
+  }
   $("setBtn").onclick = (e) => { e.stopPropagation(); $("setPop").hidden = !$("setPop").hidden; };
   document.addEventListener("click", (e) => { if (!e.target.closest(".setwrap")) $("setPop").hidden = true; });
 
