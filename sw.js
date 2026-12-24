@@ -1,5 +1,5 @@
 // Keeps every file of the app on the phone; cache-first, so it works with no internet.
-const VERSION = "v-e42bfc9ae582";
+const VERSION = "v-1ee0a8e6f4e6";
 const FILES = ["./", "index.html", "style.css", "books.js", "app.js", "words-all.js", "data-bhajan.js", "data-dasbodh.js", "data-eknath.js", "data-gatha.js", "data-haripath.js", "data-manache.js", "data-namdev.js", "data-nityapath.js", "data-tukaram.js", "data.js", "meanings-bhajan.js", "meanings-eknath.js", "meanings-haripath.js", "meanings-manache.js", "meanings-nityapath.js", "meanings.js", "pwa.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "share-qr.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {

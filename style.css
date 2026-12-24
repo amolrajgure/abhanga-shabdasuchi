@@ -41,6 +41,7 @@ select option{background-color:var(--panel);color:var(--ink)}
 /* word filter, above the शब्दसूची */
 .wsearch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
 .wsearch #q{flex:1 1 100%;padding:.35em .7em}
+#qText{display:none;margin-left:auto;text-decoration:none;font-size:.9em}
 .pmore{display:block;margin:4px auto 12px}
 .pmore[hidden]{display:none}
 .toggle{font-size:.85em;color:var(--muted);display:flex;gap:4px;align-items:center;white-space:nowrap}
@@ -141,6 +142,9 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
   body[data-view=words] .layout.side-hidden{grid-template-rows:auto 1fr}
   body[data-view=words] .layout.side-hidden .words{display:flex}
   body[data-view=words] .layout.side-hidden .words .listhead, body[data-view=words] .layout.side-hidden #wlist{display:none}
+  /* phone शब्दसूची: the top box is the only search box */
+  body[data-view=words] .wsearch #q{display:none}
+  body[data-view=words] #qText{display:inline}
 }
 .anote{margin-top:10px !important;font-size:.85em;font-style:italic}
 

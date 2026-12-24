@@ -233,7 +233,15 @@
       }
     }, 300);
   }
-  $("ts").addEventListener("input", (e) => liveSearch(e.target.value));
+  // phone शब्दसूची: the top box is the only box — typing filters the word list, Enter / 📜 searches the ओव्या
+  $("ts").addEventListener("input", (e) => {
+    if (!oneBox()) return liveSearch(e.target.value);
+    clearTimeout(liveT); setSide(false, false);
+    const v = e.target.value; $("q").value = v;
+    clearTimeout(t); t = setTimeout(() => filter(v), 120);
+  });
+  $("ts").addEventListener("focus", () => { if (oneBox()) setSide(false, false); });
+  $("qText").onclick = () => { const v = $("ts").value; if (v.trim()) textSearch(v); else $("ts").focus(); };
   $("pq").addEventListener("input", (e) => { $("ts").value = e.target.value; liveSearch(e.target.value); });
   $("pq").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); clearTimeout(liveT); textSearch($("pq").value); }
@@ -250,6 +258,7 @@
     const b = document.createElement("button"); b.textContent = L;
     b.onclick = () => {
       $("q").value = ""; $("mode").checked = false; view = WORDS.map((_, i) => i);
+      if (oneBox()) $("ts").value = "";
       if (isNarrow()) setSide(false, false);             // phone: a letter brings the list back
       const i = WORDS.findIndex((w) => w[0].startsWith(L));
       document.querySelectorAll(".alpha button").forEach((x) => x.classList.toggle("on", x === b));
@@ -537,7 +546,7 @@
     } else if (vmode === "words") {
       if (e.key === "ArrowLeft" && curOvi > 0) showOvi(curOvi - 1);
       if (e.key === "ArrowRight" && curOvi >= 0 && curOvi < OV.length - 1) showOvi(curOvi + 1);
-      if (e.key === "/") { e.preventDefault(); setView("words"); $("q").focus(); }
+      if (e.key === "/") { e.preventDefault(); setView("words"); (oneBox() ? $("ts") : $("q")).focus(); }
     }
     if (e.key === "[") toggleSide();
   });
@@ -588,6 +597,10 @@
     if (!hide) requestAnimationFrame(renderList);
   }
   const isNarrow = () => matchMedia("(max-width:720px)").matches;
+  const oneBox = () => isNarrow() && document.body.dataset.view === "words";
+  const TS_PH = $("ts").placeholder;
+  const setPh = () => { $("ts").placeholder = oneBox() ? "शब्द / ओवी शोधा…" : TS_PH; };
+  window.addEventListener("resize", setPh);
   const toggleSide = () => setSide(!document.querySelector(".layout").classList.contains("side-hidden"));
   $("sideBtn").onclick = toggleSide;
   document.querySelectorAll(".sideClose").forEach((b) => (b.onclick = () => setSide(true)));
@@ -620,6 +633,7 @@
   function setView(v, { quiet = false, target = -1 } = {}) {
     vmode = v;
     document.body.dataset.view = v;
+    setPh();
     if (isNarrow() && v !== "words") setSide(true, false);   // contents opens as a drawer on phones
     document.querySelectorAll(".views button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
     $("vtitle").textContent = VTITLE[v];
