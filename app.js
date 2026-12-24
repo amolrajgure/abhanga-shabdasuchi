@@ -235,13 +235,20 @@
   }
   // phone शब्दसूची: the top box is the only box — typing filters the word list, Enter / 📜 searches the ओव्या
   $("ts").addEventListener("input", (e) => {
-    if (!oneBox()) return liveSearch(e.target.value);
-    clearTimeout(liveT); setSide(false, false);
-    const v = e.target.value; $("q").value = v;
+    const m = boxFor(), v = e.target.value;
+    if (!m) return liveSearch(v);
+    clearTimeout(liveT);
+    if (m === "adhyay") {                              // phone अध्याय: filter the open अध्याय
+      $("adhQ").value = v;
+      clearTimeout(at); at = setTimeout(() => { renderAdhyay(); syncAdhyay(curOvi); }, 150);
+      return;
+    }
+    setSide(false, false); $("q").value = v;
     clearTimeout(t); t = setTimeout(() => filter(v), 120);
   });
-  $("ts").addEventListener("focus", () => { if (oneBox()) setSide(false, false); });
-  $("qText").onclick = () => { const v = $("ts").value; if (v.trim()) textSearch(v); else $("ts").focus(); };
+  $("ts").addEventListener("focus", () => { if (boxFor() === "words") setSide(false, false); });
+  const wholeBook = () => { const v = $("ts").value; if (v.trim()) textSearch(v); else $("ts").focus(); };
+  $("qText").onclick = wholeBook; $("aText").onclick = wholeBook;
   $("pq").addEventListener("input", (e) => { $("ts").value = e.target.value; liveSearch(e.target.value); });
   $("pq").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); clearTimeout(liveT); textSearch($("pq").value); }
@@ -258,7 +265,7 @@
     const b = document.createElement("button"); b.textContent = L;
     b.onclick = () => {
       $("q").value = ""; $("mode").checked = false; view = WORDS.map((_, i) => i);
-      if (oneBox()) $("ts").value = "";
+      if (boxFor() === "words") $("ts").value = "";
       if (isNarrow()) setSide(false, false);             // phone: a letter brings the list back
       const i = WORDS.findIndex((w) => w[0].startsWith(L));
       document.querySelectorAll(".alpha button").forEach((x) => x.classList.toggle("on", x === b));
@@ -546,7 +553,7 @@
     } else if (vmode === "words") {
       if (e.key === "ArrowLeft" && curOvi > 0) showOvi(curOvi - 1);
       if (e.key === "ArrowRight" && curOvi >= 0 && curOvi < OV.length - 1) showOvi(curOvi + 1);
-      if (e.key === "/") { e.preventDefault(); setView("words"); (oneBox() ? $("ts") : $("q")).focus(); }
+      if (e.key === "/") { e.preventDefault(); setView("words"); (boxFor() ? $("ts") : $("q")).focus(); }
     }
     if (e.key === "[") toggleSide();
   });
@@ -597,9 +604,13 @@
     if (!hide) requestAnimationFrame(renderList);
   }
   const isNarrow = () => matchMedia("(max-width:720px)").matches;
-  const oneBox = () => isNarrow() && document.body.dataset.view === "words";
+  // phone: in शब्दसूची and अध्याय the top box is the only box (it filters that view; Enter searches the book)
+  const boxFor = () => { const v = document.body.dataset.view; return isNarrow() && (v === "words" || v === "adhyay") ? v : null; };
   const TS_PH = $("ts").placeholder;
-  const setPh = () => { $("ts").placeholder = oneBox() ? "शब्द / ओवी शोधा…" : TS_PH; };
+  const setPh = () => {
+    const m = boxFor();
+    $("ts").placeholder = m === "words" ? "शब्द / ओवी शोधा…" : m === "adhyay" ? `${BK.sec}ात शोधा…` : TS_PH;
+  };
   window.addEventListener("resize", setPh);
   const toggleSide = () => setSide(!document.querySelector(".layout").classList.contains("side-hidden"));
   $("sideBtn").onclick = toggleSide;
@@ -633,6 +644,7 @@
   function setView(v, { quiet = false, target = -1 } = {}) {
     vmode = v;
     document.body.dataset.view = v;
+    if (isNarrow() && v !== "book") $("ts").value = v === "words" ? $("q").value : $("adhQ").value;
     setPh();
     if (isNarrow() && v !== "words") setSide(true, false);   // contents opens as a drawer on phones
     document.querySelectorAll(".views button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
@@ -679,6 +691,7 @@
     if (a !== curA) {
       curA = a; adhRomanCache = null;
       $("adhQ").value = ""; $("adhNo").value = "";
+      if (boxFor() === "adhyay") $("ts").value = "";
       $("adhName").textContent = `${BK.sec} ${dev(a)} · ${ANAME[a]}`;
       $("adhInfo").textContent = `· ${dev(BY_A[a].length)} ${BK.units}`;
       $("adhPrev").disabled = a <= 1; $("adhNext").disabled = a >= NSEC;
