@@ -266,7 +266,7 @@
     b.onclick = () => {
       $("q").value = ""; $("mode").checked = false; view = WORDS.map((_, i) => i);
       if (boxFor() === "words") $("ts").value = "";
-      if (isNarrow()) setSide(false, false);             // phone: a letter brings the list back
+      setSide(false, !isNarrow());                         // a letter brings the list back (desktop: saved)
       const i = WORDS.findIndex((w) => w[0].startsWith(L));
       document.querySelectorAll(".alpha button").forEach((x) => x.classList.toggle("on", x === b));
       renderList(); if (i >= 0) { list.scrollTop = i * ROW; renderList(); }
@@ -295,7 +295,7 @@
     if (!x) return "";
     const [u, l] = x;
     return `<div class="shl ${cls}" data-s="${a}.${s}" lang="sa">` + (u ? `<div class="shu">${esc(u)}</div>` : "") +
-      l.map((t, i) => `<span class="shline">${esc(t)}${i < l.length - 1 ? " ।" : ` ॥ ${dev(s)} ॥`}</span>`).join("") + `</div>`;
+      l.map((t, i) => `<span class="shline">${esc(t)}${i < l.length - 1 ? "\u00a0।" : `\u00a0॥ ${dev(s)} ॥`}</span>`).join("") + `</div>`;
   }
 
   // two padas per line: "p1 । p2 ।" / "p3 । p4 ॥"; a गाथा चरण ends with its number: "… ॥२॥"
@@ -410,6 +410,8 @@
   // ---------- Gudarth Dipika commentary page ----------
   const VOLS = {};   // mobile copy: no page scans
   const M = window.DNYM || { arth: {}, tika: [], ovitika: {}, shloka: {} };
+  try { $("gitabox").open = localStorage.getItem("dny-gitaopen") === "1"; } catch (e) {}   // folded unless opened before
+  $("gitabox").addEventListener("toggle", () => { try { localStorage.setItem("dny-gitaopen", $("gitabox").open ? "1" : "0"); } catch (e) {} });
   let tVol = null, tPage = 0;
   function rangeLabel(r) {   // "15.214-221" → "ओवी २१४–२२१"
     const [, nums] = r.split(".");
@@ -442,7 +444,7 @@
         const r = bk ? bk.ref([+p, a, "1"]).replace(/\.1$/, "") : pa;
         $("anote").innerHTML = `हा अभंग ${GB[b] || b}: <a href="#b=${b}&o=${p}.${a}.1" data-b="${b}">${dev(r)} ↗</a>`;
       }
-      $("tikabox").hidden = true; $("shlokabox").hidden = true;
+      $("tikabox").hidden = true; $("shlokabox").hidden = true; $("gitabox").hidden = true;
       tVol = m.pg ? MB.dir : null; tPage = tVol ? m.pg : 0;
       $("openpage").hidden = !tVol;
       $("tlabel").textContent = tVol ? `(पान ${dev(m.pp || tPage - (MB.pgOff || 0))})` : "";   // pp: the printed page
@@ -458,7 +460,7 @@
     else $("anote").textContent = m && m.prat ? "प्रतिज्ञा — " + m.prat : "";
     $("tikabox").hidden = !(m && m.viv);
     if (m && m.viv) { $("tikarange").textContent = m.dn ? `· ज्ञाने. ${dev(m.dn)}` : `· ${BK.sub} ${dev(o[1])}`; $("tikatext").textContent = m.viv; }
-    $("shlokabox").hidden = true;
+    $("shlokabox").hidden = true; $("gitabox").hidden = true;
     tVol = m && m.pg ? MB.dir : null; tPage = tVol ? m.pg : 0;
     $("openpage").hidden = !tVol;
     $("tlabel").textContent = tVol ? `(पान ${dev(tPage)})` : "";
@@ -483,6 +485,9 @@
       $("tikatext").textContent = M.tika[ti][1];
     }
     const sh = o[1] && M.shloka[`${o[0]}.${o[1]}`];
+    const gh = shlokaHTML(o[0], o[1], "ctx");          // phone: the Sanskrit shloka, folded, at the bottom
+    $("gitabox").hidden = !gh; $("gitatext").innerHTML = gh;
+    $("gitaref").textContent = gh ? `· श्लोक ${dev(o[1])}` : "";
     $("shlokabox").hidden = !sh;
     if (sh) { $("shlokaref").textContent = `· श्लोक ${dev(o[1])}`; $("shlokatext").textContent = sh; }
     const g = o[4];

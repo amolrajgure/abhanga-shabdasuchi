@@ -173,6 +173,11 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
   .arow{grid-template-columns:2.6em minmax(0,1fr)}
   .arow .t, #reader blockquote{overflow-wrap:anywhere}
   #reader blockquote .pada{white-space:normal}
+  /* phone अध्याय: the list above already shows the ओवी — below only its reference, buttons and meaning */
+  body[data-view=adhyay] #otext{display:none}
+  /* phone: the Sanskrit shloka moves from above the ओवी to a folded box at the bottom */
+  #oshl{display:none}
+  #gitabox:not([hidden]){display:block}
 }
 .anote{margin-top:10px !important;font-size:.85em;font-style:italic}
 
@@ -314,6 +319,9 @@ body.noshl .shl{display:none}
 .shl.compact{margin:0 14px 6px;padding:6px 10px;font-size:.88em;line-height:1.6;border-radius:8px;cursor:pointer;background:var(--panel)}
 .shl.compact:hover{background:var(--accent-soft)}
 .asm{margin:0 18px 10px;font-size:.85em;color:var(--muted);line-height:1.65;text-align:center;font-style:italic}
+#gitabox{display:none}
+body.noshl #gitabox{display:none !important}
+#gitabox .shl.ctx{margin-top:10px}
 .shl.ctx{margin:10px 0 0;padding:10px 14px;border:1px dashed var(--line);border-radius:10px;font-size:calc(1em * var(--rs,1));line-height:1.75}
 
 /* ---- book selector, other-book links ---- */
