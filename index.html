@@ -36,7 +36,8 @@
     <form id="tsForm" class="tsform" role="search">
       <input id="ts" type="search" autocomplete="off" placeholder="ग्रंथात शोधा… (अनेक शब्द)" aria-label="ग्रंथात शोधा"
         title="एक किंवा अनेक शब्द लिहा (उदा. सुंदर ते ध्यान) — ते सर्व असलेल्या ओव्या / चरण दिसतील (Enter)">
-      <label class="toggle" title="टिक केल्यास सर्व ग्रंथांत शोधले जाईल (पहिल्यांदा सर्व ग्रंथ उघडायला थोडा वेळ लागतो)"><input id="tsAll" type="checkbox"> सर्व ग्रंथ</label>
+      <button id="tsBook" class="ghost" type="button" title="संपूर्ण ग्रंथात शोधा" aria-label="संपूर्ण ग्रंथात शोधा" hidden>🔍 ग्रंथात</button>
+      <label class="toggle" title="टिक केल्यास सर्व ग्रंथांत शोधले जाईल (पहिल्यांदा सर्व ग्रंथ उघडायला थोडा वेळ लागतो)"><input id="tsAll" type="checkbox"> सर्व<span class="lx"> ग्रंथ</span></label>
     </form>
     <button id="bmBtn" class="ghost" title="जतन केलेल्या ओव्या">☆ <span id="bmCount">0</span></button>
     <div class="setwrap">
@@ -49,6 +50,7 @@
         <div class="setrow"><span>रंगसंगती</span>
           <select id="theme"><option value="">आपोआप</option><option value="light">उजळ</option><option value="dark">गडद</option></select></div>
         <div class="setrow" id="shareRow" hidden><span>ॲप शेअर करा</span><button id="shareBtn" class="ghost">📤 शेअर</button></div>
+        <p id="setStats" class="muted setstats"></p>
       </div>
     </div>
   </div>
@@ -61,7 +63,6 @@
     <div class="wsearch">
       <input id="q" type="search" autocomplete="off" placeholder="शब्द शोधा… (आत्मा / atma)" aria-label="शब्द शोधा">
       <label class="toggle" title="टिक केल्यास शब्दाच्या आत कुठेही असलेला भाग शोधला जाईल (उदा. आत्म → परमात्मा); नसल्यास त्या अक्षरांनी सुरू होणारे शब्द."><input id="mode" type="checkbox"> शब्दात कुठेही</label>
-      <button id="qText" class="linkbtn" type="button" title="लिहिलेले शब्द असलेल्या ओव्या शोधा">📜 ओव्यांत शोधा</button>
     </div>
     <div id="wlist" class="vlist" tabindex="0"><div id="wspacer"></div></div>
   </aside>
@@ -81,7 +82,6 @@
         <input id="adhNo" type="number" min="1" placeholder="ओवी क्र." title="ओवी क्रमांकावर जा">
         <button id="adhNext" class="ghost" title="पुढील अध्याय">›</button>
       </div>
-      <button id="aText" class="linkbtn" type="button" title="लिहिलेले शब्द संपूर्ण ग्रंथात शोधा">📜 संपूर्ण ग्रंथात शोधा</button>
     </div>
     <div id="adhOvis" class="adhovis" tabindex="0"></div>
   </section>

@@ -69,7 +69,7 @@
   const saveBm = () => { try { localStorage.setItem(SK("bm"), JSON.stringify(bookmarks)); } catch (e) {} };
 
   const nAbh = BK.byAbhang ? ` · ${new Set(OV.map((o) => o[0] + "." + o[1])).size.toLocaleString("mr-IN")} ${BK.subs || BK.sub}` : "";
-  $("stats").textContent = `${D.entries.toLocaleString("mr-IN")} नोंदी · ${WORDS.length.toLocaleString("mr-IN")} शब्द${nAbh} · ${OV.length.toLocaleString("mr-IN")} ${BK.units}`;
+  $("stats").textContent = $("setStats").textContent = `${D.entries.toLocaleString("mr-IN")} नोंदी · ${WORDS.length.toLocaleString("mr-IN")} शब्द${nAbh} · ${OV.length.toLocaleString("mr-IN")} ${BK.units}`;
 
   // ---------- virtual word list ----------
   const ROW = 38, list = $("wlist"), spacer = $("wspacer");
@@ -248,7 +248,7 @@
   });
   $("ts").addEventListener("focus", () => { if (boxFor() === "words") setSide(false, false); });
   const wholeBook = () => { const v = $("ts").value; if (v.trim()) textSearch(v); else $("ts").focus(); };
-  $("qText").onclick = wholeBook; $("aText").onclick = wholeBook;
+  $("tsBook").onclick = wholeBook;
   $("pq").addEventListener("input", (e) => { $("ts").value = e.target.value; liveSearch(e.target.value); });
   $("pq").addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); clearTimeout(liveT); textSearch($("pq").value); }
@@ -610,6 +610,8 @@
   const setPh = () => {
     const m = boxFor();
     $("ts").placeholder = m === "words" ? "शब्द / ओवी शोधा…" : m === "adhyay" ? `${BK.sec}ात शोधा…` : TS_PH;
+    $("tsBook").hidden = !m;                           // 📜 = whole-book search, where typing only filters
+    $("adhNo").placeholder = isNarrow() ? "क्र." : BK.jump;
   };
   window.addEventListener("resize", setPh);
   const toggleSide = () => setSide(!document.querySelector(".layout").classList.contains("side-hidden"));

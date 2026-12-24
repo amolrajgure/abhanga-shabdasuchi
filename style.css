@@ -41,8 +41,7 @@ select option{background-color:var(--panel);color:var(--ink)}
 /* word filter, above the शब्दसूची */
 .wsearch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
 .wsearch #q{flex:1 1 100%;padding:.35em .7em}
-#aText{display:none;align-self:flex-end;text-decoration:none;font-size:.9em}
-#qText{display:none;margin-left:auto;text-decoration:none;font-size:.9em}
+.setstats{display:none}
 .pmore{display:block;margin:4px auto 12px}
 .pmore[hidden]{display:none}
 .toggle{font-size:.85em;color:var(--muted);display:flex;gap:4px;align-items:center;white-space:nowrap}
@@ -139,15 +138,36 @@ dialog::backdrop{background:rgba(30,20,10,.45)}
   .reader{padding:18px 16px}
   blockquote{font-size:1.2em;padding:14px 16px}
   .plist li{grid-template-columns:1fr;gap:2px}
-  /* a word chosen: the list folds, its search row stays above the ओवी */
-  body[data-view=words] .layout.side-hidden{grid-template-rows:auto 1fr}
-  body[data-view=words] .layout.side-hidden .words{display:flex}
-  body[data-view=words] .layout.side-hidden .words .listhead, body[data-view=words] .layout.side-hidden #wlist{display:none}
-  /* phone शब्दसूची: the top box is the only search box */
+  /* compact header: [☰][book ▾][views] / [search][📜][सर्व][☆][⚙]; title and stats go (stats → ⚙) */
+  .top{padding:8px 10px 6px;gap:6px}
+  .top>*{min-width:0}
+  .brand{flex-wrap:nowrap;gap:8px}
+  .brand h1, .brand .muted{display:none}
+  .booksel{flex:1 1 0;min-width:0;text-overflow:ellipsis}
+  .views{flex:none}
+  .views button{padding:.2em .6em}
+  .setstats{display:block;margin-top:8px;line-height:1.5}
+  .searchbox{flex-wrap:nowrap;gap:6px}
+  .tsform{min-width:0;gap:6px}
+  .searchbox .ghost{padding:.3em .55em}
+  .toggle .lx{display:none}
+  .searchbox #tsBook{white-space:nowrap;font-size:.85em;padding:.3em .5em}
+  /* phone शब्दसूची: the top box is the only search box; count + toggle share one row above the list */
   body[data-view=words] .wsearch #q{display:none}
-  body[data-view=words] #qText{display:inline}
+  body[data-view=words] .words{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr}
+  body[data-view=words] .words .wsearch{grid-row:1;grid-column:1;border-bottom:1px solid var(--line);padding:6px 10px}
+  body[data-view=words] .words .listhead{grid-row:1;grid-column:2;padding:6px 10px}
+  body[data-view=words] .words .sideClose{display:none}
+  body[data-view=words] #wlist{grid-column:1/-1;grid-row:2}
+  /* a word chosen: the list folds away, the ओवी gets the screen */
+  body[data-view=words] .layout.side-hidden .words{display:none}
+  /* phone अध्याय: one row — ‹ title › [क्र.] */
   body[data-view=adhyay] #adhQ{display:none}
-  body[data-view=adhyay] #aText{display:inline}
+  #adhPane .adhhead{flex-direction:row;align-items:center;gap:6px;padding:6px 10px}
+  #adhPane .adhtools{display:contents}
+  #adhPrev{order:0} #adhPane .adhtitle{order:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92em}
+  #adhNext{order:2} #adhPane #adhNo{order:3;width:3.6em}
+  #adhPane .adhtools .ghost{padding:.2em .6em}
   /* nothing in the अध्याय view may widen the page: long lines wrap */
   .layout>*{min-width:0}
   .arow{grid-template-columns:2.6em minmax(0,1fr)}
